@@ -2,14 +2,25 @@ const express = require("express");
 const dotenv = require("dotenv");
 const mongoose = require("mongoose");
 const transactionRoutes = require("./routes/transactions");
-
+const notificationRoutes = require("./routes/notificationRoutes");
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+
+// Transaction routes (Use Case 3)
 app.use("/api/transactions", transactionRoutes);
+app.use("/api/notifications", notificationRoutes);
+// Spending charts endpoint (teammates' functionality)
+app.get("/api/spending-charts", (req, res) => {
+  res.status(200).json({
+    totalSpent: 0,
+    totalBudget: null,
+    categories: [],
+  });
+});
 
 // Connect to MongoDB
 mongoose

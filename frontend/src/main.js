@@ -50,7 +50,7 @@ document.querySelector('#app').innerHTML = `
 const API_URL = '/api/transactions'
 
 // Temporary test user ID.
-// We'll replace this with the authenticated user's ID when login is integrated.
+// Replace this with the authenticated user's ID when login is integrated.
 const TEST_USER_ID = '507f1f77bcf86cd799439011'
 
 // Set today's date as the default form date
@@ -74,46 +74,45 @@ async function loadTransactions() {
       return
     }
 
+    // Group transactions by date
+    const groupedTransactions = {}
 
-// Group transactions by date
-const groupedTransactions = {}
+    transactions.forEach(transaction => {
+      const date = new Date(transaction.date).toLocaleDateString()
 
-transactions.forEach(transaction => {
-  const date = new Date(transaction.date).toLocaleDateString()
+      if (!groupedTransactions[date]) {
+        groupedTransactions[date] = []
+      }
 
-  if (!groupedTransactions[date]) {
-    groupedTransactions[date] = []
-  }
+      groupedTransactions[date].push(transaction)
+    })
 
-  groupedTransactions[date].push(transaction)
-})
+    // Display each date as a separate section
+    list.innerHTML = Object.entries(groupedTransactions).map(([date, dailyTransactions]) => `
+      <div class="daily-group">
+        <h3 class="daily-heading">${date}</h3>
 
-// Display each date as a separate section
-list.innerHTML = Object.entries(groupedTransactions).map(([date, dailyTransactions]) => `
-  <div class="daily-group">
-    <h3 class="daily-heading">${date}</h3>
+        ${dailyTransactions.map(transaction => `
+          <div class="transaction-item">
+            <div>
+              <strong>${transaction.category}</strong>
+              <p>${transaction.description || 'No description'} · ${transaction.location || 'No location'}</p>
+              <small>${transaction.type}</small>
+            </div>
 
-    ${dailyTransactions.map(transaction => `
-      <div class="transaction-item">
-        <div>
-          <strong>${transaction.category}</strong>
-          <p>${transaction.description || 'No description'} · ${transaction.location || 'No location'}</p>
-          <small>${transaction.type}</small>
-        </div>
-
-        <div class="transaction-details">
-          <strong class="${transaction.type}">
-            ${transaction.type === 'income' ? '+' : '-'}${transaction.amount}
-          </strong>
-          <div>
-            <button class="edit-button" data-id="${transaction._id}">Edit</button>
-            <button class="delete-button" data-id="${transaction._id}">Delete</button>
+            <div class="transaction-details">
+              <strong class="${transaction.type}">
+                ${transaction.type === 'income' ? '+' : '-'}${transaction.amount}
+              </strong>
+              <div>
+                <button class="edit-button" data-id="${transaction._id}">Edit</button>
+                <button class="delete-button" data-id="${transaction._id}">Delete</button>
+              </div>
+            </div>
           </div>
-        </div>
+        `).join('')}
       </div>
-    `).join('')}
-  </div>
-`).join('')
+    `).join('')
 
   } catch (error) {
     list.innerHTML = '<p>Could not load transactions. Check that the backend is running.</p>'
@@ -125,24 +124,24 @@ list.innerHTML = Object.entries(groupedTransactions).map(([date, dailyTransactio
 document.querySelector('#transaction-form').addEventListener('submit', async (event) => {
   event.preventDefault()
 
-const amount = Number(document.querySelector('#amount').value)
-const category = document.querySelector('#category').value.trim()
-const date = document.querySelector('#date').value
+  const amount = Number(document.querySelector('#amount').value)
+  const category = document.querySelector('#category').value.trim()
+  const date = document.querySelector('#date').value
 
-if (!Number.isFinite(amount) || amount <= 0) {
-  alert('Please enter an amount greater than zero.')
-  return
-}
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert('Please enter an amount greater than zero.')
+    return
+  }
 
-if (!category) {
-  alert('Please enter a category.')
-  return
-}
+  if (!category) {
+    alert('Please enter a category.')
+    return
+  }
 
-if (!date) {
-  alert('Please select a date.')
-  return
-}
+  if (!date) {
+    alert('Please select a date.')
+    return
+  }
 
   const transaction = {
     user: TEST_USER_ID,
@@ -179,16 +178,17 @@ if (!date) {
   }
 })
 
-// Load transactions when the page opens
-loadTransactions()
-
-
 const transactionsList = document.querySelector('#transactions-list')
 
-// Handle Edit and Delete buttons
+// Handle Edit, Delete and Cancel buttons
 transactionsList.addEventListener('click', async (event) => {
   const button = event.target
   const transactionId = button.dataset.id
+
+  if (button.classList.contains('cancel-edit-button')) {
+    await loadTransactions()
+    return
+  }
 
   if (!transactionId) return
 
@@ -255,11 +255,6 @@ transactionsList.addEventListener('click', async (event) => {
       alert(error.message)
     }
   }
-
-  // CANCEL editing
-  if (button.classList.contains('cancel-edit-button')) {
-    await loadTransactions()
-  }
 })
 
 // Save edited transaction
@@ -301,3 +296,6 @@ transactionsList.addEventListener('submit', async (event) => {
     alert(error.message)
   }
 })
+
+// Load transactions when the page opens
+loadTransactions()
