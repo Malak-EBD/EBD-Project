@@ -1,15 +1,16 @@
+require("dotenv").config();
+
 const express = require("express");
-const dotenv = require("dotenv");
 const mongoose = require("mongoose");
+
 const transactionRoutes = require("./routes/transactions");
 const notificationRoutes = require("./routes/notificationRoutes");
-dotenv.config();
-
+const authRoutes = require("./routes/auth");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
-
+app.use("/api/auth", authRoutes);
 // Transaction routes (Use Case 3)
 app.use("/api/transactions", transactionRoutes);
 app.use("/api/notifications", notificationRoutes);
