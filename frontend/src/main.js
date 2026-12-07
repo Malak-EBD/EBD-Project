@@ -1,13 +1,33 @@
 import './style.css'
+// Dashboard protection
+const token = sessionStorage.getItem('token');
+
+if (!token) {
+  window.location.replace('/login.html');
+  throw new Error('Login required');
+}
+
+const authResponse = await fetch('/api/auth/protected', {
+  headers: {
+    Authorization: `Bearer ${token}`
+  }
+});
+
+if (!authResponse.ok) {
+  sessionStorage.removeItem('token');
+  window.location.replace('/login.html');
+  throw new Error('Authentication failed');
+}
 
 document.querySelector('#app').innerHTML = `
   <main class="dashboard">
     <header class="header">
-      <div>
-        <h1 id="project-name">MoneyWise</h1>
-        <p>Take control of your finances.</p>
-      </div>
-    </header>
+  <div>
+    <h1 id="project-name">MoneyWise</h1>
+    <p>Take control of your finances.</p>
+  </div>
+  <button id="logout-button">Logout</button>
+</header>
 
     <section class="transaction-form">
       <h2>Add a Transaction</h2>
@@ -299,3 +319,9 @@ transactionsList.addEventListener('submit', async (event) => {
 
 // Load transactions when the page opens
 loadTransactions()
+// Logout functionality
+document.querySelector('#logout-button')
+  .addEventListener('click', () => {
+    sessionStorage.removeItem('token');
+    window.location.replace('/login.html');
+  });
