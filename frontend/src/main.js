@@ -69,9 +69,9 @@ document.querySelector('#app').innerHTML = `
 
 const API_URL = '/api/transactions'
 
-// Temporary test user ID.
-// Replace this with the authenticated user's ID when login is integrated.
-const TEST_USER_ID = '507f1f77bcf86cd799439011'
+const authHeaders = {
+  Authorization: `Bearer ${token}`
+}
 
 // Set today's date as the default form date
 document.querySelector('#date').value = new Date().toISOString().split('T')[0]
@@ -81,8 +81,9 @@ async function loadTransactions() {
   const list = document.querySelector('#transactions-list')
 
   try {
-    const response = await fetch(API_URL)
-
+    const response = await fetch(API_URL, {
+      headers: authHeaders
+    })
     if (!response.ok) {
       throw new Error('Could not load transactions')
     }
@@ -164,7 +165,6 @@ document.querySelector('#transaction-form').addEventListener('submit', async (ev
   }
 
   const transaction = {
-    user: TEST_USER_ID,
     type: document.querySelector('#type').value,
     amount,
     category,
@@ -178,6 +178,7 @@ document.querySelector('#transaction-form').addEventListener('submit', async (ev
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...authHeaders
       },
       body: JSON.stringify(transaction),
     })
@@ -221,6 +222,7 @@ transactionsList.addEventListener('click', async (event) => {
     try {
       const response = await fetch(`${API_URL}/${transactionId}`, {
         method: 'DELETE',
+        headers: authHeaders
       })
 
       if (!response.ok) throw new Error('Could not delete transaction')
@@ -235,7 +237,9 @@ transactionsList.addEventListener('click', async (event) => {
   // EDIT a transaction
   if (button.classList.contains('edit-button')) {
     try {
-      const response = await fetch(API_URL)
+      const response = await fetch(API_URL, {
+        headers: authHeaders
+      })
       const transactions = await response.json()
 
       const transaction = transactions.find(item => item._id === transactionId)
@@ -301,6 +305,7 @@ transactionsList.addEventListener('submit', async (event) => {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
+        ...authHeaders
       },
       body: JSON.stringify(updatedTransaction),
     })

@@ -1,14 +1,25 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const Transaction = require("../models/Transaction");
-
+const authMiddleware = require("../middleware/authMiddleware");
 const router = express.Router();
+router.use(authMiddleware);
 
 // ADD a transaction
 router.post("/", async (req, res) => {
-
   try {
-    const transaction = await Transaction.create(req.body);
+    const { type, amount, category, location, date, description } = req.body;
+
+    const transaction = await Transaction.create({
+      user: req.user.id,
+      type,
+      amount,
+      category,
+      location,
+      date,
+      description
+    });
+
     res.status(201).json(transaction);
   } catch (error) {
     res.status(400).json({ message: error.message });
@@ -18,7 +29,9 @@ router.post("/", async (req, res) => {
 // VIEW all transactions
 router.get("/", async (req, res) => {
   try {
-    const transactions = await Transaction.find().sort({ date: -1 });
+    const transactions = await Transaction.find({
+      user: req.user.id
+    }).sort({ date: -1 });
     res.status(200).json(transactions);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -32,9 +45,21 @@ router.put("/:id", async (req, res) => {
       return res.status(400).json({ message: "Invalid transaction ID" });
     }
 
-    const transaction = await Transaction.findByIdAndUpdate(
-      req.params.id,
-      req.body,
+    const { type, amount, category, location, date, description } = req.body;
+
+    const transaction = await Transaction.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        user: req.user.id
+      },
+      {
+        type,
+        amount,
+        category,
+        location,
+        date,
+        description
+      },
       { new: true, runValidators: true }
     );
 
@@ -55,8 +80,11 @@ router.delete("/:id", async (req, res) => {
       return res.status(400).json({ message: "Invalid transaction ID" });
     }
 
-    const transaction = await Transaction.findByIdAndDelete(req.params.id);
-
+    const transaction = await Transaction.findOneAndDelete({
+      _id: req.params.id,
+      user: req.user.id
+    });
+    
     if (!transaction) {
       return res.status(404).json({ message: "Transaction not found" });
     }
