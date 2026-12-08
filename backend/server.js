@@ -31,13 +31,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/transactions", transactionRoutes);
 app.use("/api/notifications", notificationRoutes);
 // Spending charts endpoint (teammates' functionality)
-app.get("/api/spending-charts", (req, res) => {
-  res.status(200).json({
-    totalSpent: 0,
-    totalBudget: null,
-    categories: [],
-  });
-});
+// Spending charts endpoint (Use Case 4)
+app.use("/api/spending-charts", require("./routes/spendingRoutes"));
 
 // Connect to MongoDB
 mongoose

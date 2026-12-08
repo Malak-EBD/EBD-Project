@@ -26,7 +26,10 @@ document.querySelector('#app').innerHTML = `
     <h1 id="project-name">MoneyWise</h1>
     <p>Take control of your finances.</p>
   </div>
-  <button id="logout-button">Logout</button>
+  <div style="display: flex; gap: 0.5rem;">
+        <button id="charts-button" type="button" onclick="window.location.href='/spending-charts.html'">Spending Charts</button>
+        <button id="logout-button">Logout</button>
+      </div>
 </header>
 
     <section class="transaction-form">
