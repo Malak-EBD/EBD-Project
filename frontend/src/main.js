@@ -23,15 +23,7 @@ document.querySelector('#app').innerHTML = `
   <main class="dashboard">
     <header class="header">
     
-    <section class="dashboard-summary">
-  <h2>Dashboard Summary</h2>
-
-  <div id="dashboard-stats">
-    <p><strong>Total Income:</strong> <span id="total-income">0</span></p>
-    <p><strong>Total Expenses:</strong> <span id="total-expenses">0</span></p>
-    <p><strong>Balance:</strong> <span id="balance">0</span></p>
-  </div>
-</section>
+    
   <div>
     <h1 id="project-name">MoneyWise</h1>
     <p>Take control of your finances.</p>
@@ -41,7 +33,15 @@ document.querySelector('#app').innerHTML = `
         <button id="logout-button">Logout</button>
       </div>
 </header>
+<section class="dashboard-summary">
+  <h2>Dashboard Summary</h2>
 
+  <div id="dashboard-stats">
+    <p><strong>Total Income:</strong> <span id="total-income">0</span></p>
+    <p><strong>Total Expenses:</strong> <span id="total-expenses">0</span></p>
+    <p><strong>Balance:</strong> <span id="balance">0</span></p>
+  </div>
+</section>
     <section class="transaction-form">
       <h2>Add a Transaction</h2>
 
