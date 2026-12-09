@@ -31,6 +31,15 @@ document.querySelector('#app').innerHTML = `
     <p><strong>Balance:</strong> <span id="balance">0</span></p>
   </div>
 </section>
+    <section class="dashboard-summary">
+  <h2>Dashboard Summary</h2>
+
+  <div id="dashboard-stats">
+    <p><strong>Total Income:</strong> <span id="total-income">0</span></p>
+    <p><strong>Total Expenses:</strong> <span id="total-expenses">0</span></p>
+    <p><strong>Balance:</strong> <span id="balance">0</span></p>
+  </div>
+</section>
   <div>
     <h1 id="project-name">MoneyWise</h1>
     <p>Take control of your finances.</p>
@@ -101,6 +110,24 @@ async function loadTransactions() {
     }
 
     const transactions = await response.json()
+    const totalIncome = transactions
+  .filter(t => t.type === 'income')
+  .reduce((sum, t) => sum + Number(t.amount), 0);
+
+const totalExpenses = transactions
+  .filter(t => t.type === 'expense')
+  .reduce((sum, t) => sum + Number(t.amount), 0);
+
+const balance = totalIncome - totalExpenses;
+
+document.querySelector('#total-income').textContent =
+  totalIncome.toFixed(2);
+
+document.querySelector('#total-expenses').textContent =
+  totalExpenses.toFixed(2);
+
+document.querySelector('#balance').textContent =
+  balance.toFixed(2);
 const totalIncome = transactions
   .filter(t => t.type === 'income')
   .reduce((sum, t) => sum + Number(t.amount), 0);
